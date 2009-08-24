@@ -1,0 +1,107 @@
+#!/bin/bash
+# Copyright (C) 2005-2007 by Cambridge Silicon Radio Ltd.
+#
+#       Script to install UniFi driver on a Fedora Core 4 system
+#
+
+scriptdir=`dirname $0`
+topdir=`cd $scriptdir/../..; pwd`
+
+# Go to top of linux driver tree
+cd $topdir
+
+# Extract kernel info
+kver=`uname -r`
+instroot=/lib/modules/$kver/kernel
+
+
+#
+# Remove any old Arasan modules
+#
+grep -q -e "^sdhcd\b" /proc/modules && /sbin/modprobe --remove sdhcd
+grep -q -e "^sdcore\b" /proc/modules && /sbin/modprobe --remove sdcore
+
+#
+# Remove any old driver files and helper progs
+#
+oldfilelist="\
+${instroot}/drivers/sdio/sdhcd.ko
+${instroot}/drivers/sdio/sdcore.ko
+${instroot}/drivers/net/wireless/unifi_sdio.ko
+/usr/sbin/unifidl
+/usr/sbin/unifimib
+"
+for f in $oldfilelist; do
+    if [ -f $f ]; then
+        echo " deleting $f"
+        rm $f
+    fi
+done
+
+#
+# Install driver and tools
+#
+SDIODIR=$topdir/../sdioemb ./os_linux/driver/build generic install
+/sbin/depmod
+
+
+#
+# Add CSR UniFi to module-info for system-config-network tool,
+# if not already there.
+#
+grep -q unifi_sdio /usr/share/system-config-network/module-info || \
+cat >>/usr/share/system-config-network/module-info <<EOF
+
+unifi_sdio
+	eth
+	"CSR UniFi SDIO"
+EOF
+
+
+# Device nodes are created when needed by unififw script
+
+
+#
+# Install new firmware, if provided
+#
+if [ -d firmware ]; then
+
+    [ -d /lib/firmware/unifi-sdio-0 ] || mkdir -p /lib/firmware/unifi-sdio-0
+
+    cp -a firmware/dev-pc* /lib/firmware
+
+    if [ -h /lib/firmware/unifi-sdio-0/sta.xbv ]; then
+        echo "Detected symbolic link to the firmware. New firmware will not be installed."
+    else
+        cp -a firmware/sta.xbv /lib/firmware/unifi-sdio-0/
+        echo "New firmware installed in /lib/firmware/unifi-sdio-0."
+    fi
+    if [ -h /lib/firmware/unifi-sdio-0/loader.xbv ]; then
+        echo "Detected symbolic link to the loader. New loader will not be installed."
+    else
+        cp -a firmware/loader.xbv /lib/firmware/unifi-sdio-0/
+        echo "New loader installed in /lib/firmware/unifi-sdio-0."
+    fi
+
+    if [ ! -f /lib/firmware/unifi-sdio-0/mac.txt ]; then
+        echo
+        echo -n "Enter a MAC address for UniFi (e.g. 00:02:5b:00:01:02):"
+        read mac
+        echo $mac >/lib/firmware/unifi-sdio-0/mac.txt
+    fi
+    echo
+    echo "If UniFi requires a MIB file, install ufmib.dat in /lib/firmware/unifi-sdio-0"
+fi
+
+
+#
+# Reload the driver
+#
+killall -q -w unifi_manager
+killall -q -w unifi_helper
+grep -q -e "^unifi_sdio\b" /proc/modules && /sbin/modprobe --remove unifi_sdio
+grep -q -e "^slot_shc\b" /proc/modules && /sbin/modprobe --remove slot_shc
+grep -q -e "^sdio\b" /proc/modules && /sbin/modprobe --remove sdio
+grep -q -e "^oska\b" /proc/modules && /sbin/modprobe --remove oska
+/sbin/modprobe slot_shc
+/sbin/modprobe unifi_sdio

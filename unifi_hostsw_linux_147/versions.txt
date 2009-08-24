@@ -1,0 +1,3 @@
+oska=4
+sdioemb=15
+unifi_linux=147

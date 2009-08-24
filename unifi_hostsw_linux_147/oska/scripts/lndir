@@ -1,0 +1,39 @@
+#!/bin/sh
+
+
+canon() {
+    DIR=`dirname $1`
+    BASE=`basename $1`
+    CURDIR=`pwd`
+    cd $DIR
+    CANONDIR=`pwd`
+    cd $CURDIR
+    echo "$CANONDIR/$BASE"
+}
+
+lndir() {
+    FIND=`echo $1 | sed -e 's,/\\+,/,g'`
+    for d in `find $FIND -type d`; do
+        MODE=`stat -c %a $d`
+        NEW=`echo $d | sed -e "s,$FIND/*,,"`
+        test -n "$NEW" && mkdir -m $MODE $NEW
+    done
+    for f in `find $FIND -type f`; do
+        NEW=`echo $f | sed -e "s,$FIND/*,,"`
+        if test -n "$NEW"; then
+            OLD=`canon $f`
+            ln -s $OLD $NEW
+        fi
+    done
+}
+
+
+usage() {
+    echo "lndir <dir>"
+    echo "This is a sort-of-replacement for lndir using the shell and"
+    echo "standard shell commands. It makes a symlinked copy of the given"
+}
+
+test -z "$1" && usage && exit 1
+test -n "$2" && usage && exit 1
+lndir $1

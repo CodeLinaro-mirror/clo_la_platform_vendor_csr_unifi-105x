@@ -1,0 +1,6 @@
+obj-m := sdio_lib_bt_a.o
+
+sdio_lib_bt_a-y := lib_bt_a.o lib_bt_a_lx.o
+
+EXTRA_CFLAGS += -I$(M) -I$(M)/include -I$(OSKADIR)/include \
+        $(EXTRA_DRV_CFLAGS)
