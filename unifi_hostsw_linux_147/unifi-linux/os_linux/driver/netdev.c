@@ -444,7 +444,7 @@ unifi_free_netdevice(unifi_priv_t *priv)
 static int
 unifi_net_open(struct net_device *dev)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
 
     func_enter();
 
@@ -483,7 +483,7 @@ static int
 unifi_net_stop(struct net_device *dev)
 {
 #ifdef CSR_NATIVE_LINUX
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
 #endif
 
     func_enter();
@@ -524,7 +524,7 @@ unifi_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
 static struct net_device_stats *
 unifi_net_get_stats(struct net_device *dev)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
 
     return &priv->stats;
 } /* unifi_net_get_stats() */
@@ -541,7 +541,7 @@ skb_ether_to_80211(struct net_device *dev, struct sk_buff *skb, int proto)
     if (proto < 0x600) {
         /* codes <= 1500 reserved for 802.3 lengths */
         /* it's 802.3, pass ether payload unchanged,  */
-        unifi_trace(dev->priv, UDBG3, "802.3 len: %d\n", skb->len);
+        unifi_trace(netdev_priv(dev), UDBG3, "802.3 len: %d\n", skb->len);
 
         /*   leave off any PAD octets.  */
         skb_trim(skb, proto);
@@ -566,7 +566,7 @@ skb_ether_to_80211(struct net_device *dev, struct sk_buff *skb, int proto)
 
     } else {
         /* it's DIXII, time for some conversion */
-        unifi_trace(dev->priv, UDBG3, "DIXII len: %d\n", skb->len);
+        unifi_trace(netdev_priv(dev), UDBG3, "DIXII len: %d\n", skb->len);
 
         /* tack on SNAP */
         snap = (llc_snap_hdr_t *)skb_push(skb, sizeof(llc_snap_hdr_t));
@@ -951,7 +951,7 @@ send_mlme_eapol_request(unifi_priv_t *priv, struct sk_buff *skb, const struct et
 static int
 unifi_net_xmit(struct sk_buff *skb, struct net_device *dev)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct ethhdr ehdr;
     int proto;
     int result;
@@ -1266,7 +1266,7 @@ unifi_rx(unifi_priv_t *priv, u8 *packed_signal, int signal_len,
 static void
 unifi_set_multicast_list(struct net_device *dev)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct dev_mc_list *p;      /* Pointer to the addresses structure. */
     int i;
     u8 *mc_list = priv->mc_list;
@@ -1455,9 +1455,9 @@ int uf_install_qdisc(struct net_device *dev)
 static int uf_qdiscop_enqueue(struct sk_buff *skb, struct Qdisc* qd)
 {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,27)
-    unifi_priv_t *priv = qd->dev_queue->dev->priv;
+    unifi_priv_t *priv = netdev_priv(qd->dev_queue->dev);
 #else
-    unifi_priv_t *priv = qd->dev->priv;
+    unifi_priv_t *priv = netdev_priv(qd->dev);
 #endif /* LINUX_VERSION_CODE */
     struct uf_sched_data *q = qdisc_priv(qd);
     struct uf_tx_packet_data *pkt_data = (struct uf_tx_packet_data *) skb->cb;
@@ -1498,9 +1498,9 @@ static int uf_qdiscop_enqueue(struct sk_buff *skb, struct Qdisc* qd)
 static int uf_qdiscop_requeue(struct sk_buff *skb, struct Qdisc* qd)
 {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,27)
-    unifi_priv_t *priv = qd->dev_queue->dev->priv;
+    unifi_priv_t *priv = netdev_priv(qd->dev_queue->dev);
 #else
-    unifi_priv_t *priv = qd->dev->priv;
+    unifi_priv_t *priv = netdev_priv(qd->dev);
 #endif /* LINUX_VERSION_CODE */
     struct uf_sched_data *q = qdisc_priv(qd);
     struct uf_tx_packet_data *pkt_data = (struct uf_tx_packet_data *) skb->cb;
@@ -1647,10 +1647,10 @@ static int uf_qdiscop_init(struct Qdisc *qd, struct rtattr *opt)
 {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,27)
     struct net_device *dev = qd->dev_queue->dev;
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
 #else
     struct net_device *dev = qd->dev;
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
 #endif /* LINUX_VERSION_CODE */
     struct uf_sched_data *q = qdisc_priv(qd);
     int err = 0, i;

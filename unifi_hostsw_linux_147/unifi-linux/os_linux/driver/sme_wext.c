@@ -191,7 +191,7 @@ static int
 iwprivsdefs(struct net_device *dev, struct iw_request_info *info,
             union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int r;
     unifi_AppValue sme_app_value;
 
@@ -232,7 +232,7 @@ static int
 iwprivs80211ps(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int r = 0;
     int ps_mode = (int)(*extra);
     unifi_AppValue sme_app_value;
@@ -274,7 +274,7 @@ static int
 iwprivg80211ps(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     unifi_AppValue sme_app_value;
     int r;
 
@@ -322,7 +322,7 @@ static int
 iwprivssmedebugdump(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     if (priv->smepriv != NULL) {
 #ifdef CSR_SME_EMB
         fsm_debug_dump(priv->smepriv);
@@ -336,7 +336,7 @@ static int
 unifi_giwname(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     char *name = wrqu->name;
 
     if (priv->if_index == CSR_INDEX_5G) {
@@ -352,7 +352,7 @@ static int
 unifi_siwfreq(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_freq *freq = (struct iw_freq *)wrqu;
 
     func_enter();
@@ -376,7 +376,7 @@ static int
 unifi_giwfreq(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_freq *freq = (struct iw_freq *)wrqu;
     int err = 0;
     unifi_AppValue sme_app_value;
@@ -400,7 +400,7 @@ static int
 unifi_siwmode(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
 
     func_enter();
 
@@ -433,7 +433,7 @@ static int
 unifi_giwmode(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int r = 0;
     unifi_AppValue sme_app_value;
 
@@ -561,7 +561,7 @@ static int
 unifi_siwap(struct net_device *dev, struct iw_request_info *info,
             union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int err = 0;
     const unsigned char zero_bssid[ETH_ALEN] = {0x00, 0x00, 0x00,
                                                 0x00, 0x00, 0x00};
@@ -620,7 +620,7 @@ static int
 unifi_giwap(struct net_device *dev, struct iw_request_info *info,
             union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     unifi_AppValue sme_app_value;
     int r = 0;
     uint8 *bssid;
@@ -654,7 +654,7 @@ static int
 unifi_siwscan(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int scantype;
     int r;
     unifi_SSID scan_ssid;
@@ -970,7 +970,7 @@ static int
 unifi_giwscan(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_point *dwrq = &wrqu->data;
     int r;
 
@@ -1016,7 +1016,7 @@ static int
 unifi_siwessid(struct net_device *dev, struct iw_request_info *info,
                struct iw_point *data, char *essid)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int len;
     int err = 0;
 
@@ -1063,7 +1063,7 @@ static int
 unifi_giwessid(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *essid)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_point *data = &wrqu->essid;
     unifi_AppValue sme_app_value;
     int r = 0;
@@ -1096,7 +1096,7 @@ static int
 unifi_siwrate(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_param *args = &wrqu->bitrate;
     unifi_AppValue sme_app_value;
     int r;
@@ -1152,7 +1152,7 @@ static int
 unifi_giwrate(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_param *args = &wrqu->bitrate;
     int r;
     int bitrate, flag;
@@ -1193,7 +1193,7 @@ static int
 unifi_siwrts(struct net_device *dev, struct iw_request_info *info,
              union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int val = wrqu->rts.value;
     int r = 0;
     unifi_AppValue sme_app_value;
@@ -1231,7 +1231,7 @@ static int
 unifi_giwrts(struct net_device *dev, struct iw_request_info *info,
              union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int r;
     int rts_thresh;
     unifi_AppValue sme_app_value;
@@ -1262,7 +1262,7 @@ static int
 unifi_siwfrag(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int val = wrqu->frag.value;
     int r = 0;
     unifi_AppValue sme_app_value;
@@ -1298,7 +1298,7 @@ static int
 unifi_giwfrag(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int r;
     int frag_thresh;
     unifi_AppValue sme_app_value;
@@ -1327,7 +1327,7 @@ static int
 unifi_siwencode(struct net_device *dev, struct iw_request_info *info,
                 union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_point *erq = &wrqu->encoding;
     int index;
     int rc = 0;
@@ -1488,7 +1488,7 @@ static int
 unifi_giwencode(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_point *erq = &wrqu->encoding;
 
     CHECK_INITED(priv);
@@ -1528,7 +1528,7 @@ unifi_siwpower(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *extra)
 {
     struct iw_param *args = &wrqu->power;
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int listen_interval, wake_for_dtim;
     int r = 0;
     unifi_AppValue sme_app_value;
@@ -1605,7 +1605,7 @@ unifi_giwpower(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *extra)
 {
     struct iw_param *args = &wrqu->power;
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     unifi_AppValue sme_app_value;
     int r;
 
@@ -1672,7 +1672,7 @@ static int
 unifi_siwmlme(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_mlme *mlme = (struct iw_mlme *)extra;
 
     CHECK_INITED(priv);
@@ -1718,7 +1718,7 @@ static int
 unifi_siwgenie(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     unifi_DataBlock *assoc_req_ie;
     int len;
 
@@ -1757,7 +1757,7 @@ static int
 unifi_giwgenie(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     int len;
 
     func_enter();
@@ -1800,7 +1800,7 @@ static int
 _unifi_siwauth(struct net_device *dev, struct iw_request_info *info,
               union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
 
     func_enter();
 
@@ -2058,7 +2058,7 @@ static int
 _unifi_siwencodeext(struct net_device *dev, struct iw_request_info *info,
                    union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_encode_ext *ext = (struct iw_encode_ext *)extra;
     int r = 0;
     unsigned char *keydata;
@@ -2248,7 +2248,7 @@ static int
 unifi_siwpmksa(struct net_device *dev, struct iw_request_info *info,
                union iwreq_data *wrqu, char *extra)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
     struct iw_pmksa *pmksa = (struct iw_pmksa *)extra;
     unifi_Status r = 0;
     unifi_PmkidList pmkid_list;
@@ -2319,7 +2319,7 @@ unifi_siwpmksa(struct net_device *dev, struct iw_request_info *info,
 struct iw_statistics *
 unifi_get_wireless_stats(struct net_device *dev)
 {
-    unifi_priv_t *priv = dev->priv;
+    unifi_priv_t *priv = netdev_priv(dev);
 
     if (priv->init_progress != UNIFI_INIT_COMPLETED) {
         return NULL;

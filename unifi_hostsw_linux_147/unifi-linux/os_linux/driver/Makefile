@@ -11,7 +11,7 @@ ifeq ($(CONFIG),)
 $(error CONFIG not set)
 endif
 
-all: driver tools
+all: driver
 
 include config.$(CONFIG).mk
 

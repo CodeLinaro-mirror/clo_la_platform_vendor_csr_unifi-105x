@@ -34,7 +34,7 @@ static int unifi_inetaddr_event(struct notifier_block *notif, unsigned long even
     struct in_ifaddr *if_addr;
 
     ndev = ((struct in_ifaddr *)ifa)->ifa_dev->dev;
-    priv = ndev->priv;
+    priv = netdev_priv(ndev);
     if_addr = (struct in_ifaddr *)ifa;
 
     /* If this event is for a UniFi device, notify the SME that an IP
