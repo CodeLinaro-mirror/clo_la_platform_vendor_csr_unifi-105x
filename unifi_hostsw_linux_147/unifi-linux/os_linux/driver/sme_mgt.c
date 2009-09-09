@@ -404,17 +404,39 @@ void unifi_mgt_mib_get_next_cfm(void *drvpriv, unifi_Status status,
 void unifi_mgt_connection_quality_ind(void *drvpriv, const unifi_ConnectionStats* connectionStats)
 {
     unifi_priv_t *priv = (unifi_priv_t*)drvpriv;
+    int signal, noise, snr;
 
     if (priv == NULL) {
         unifi_error(NULL, "unifi_mgt_connection_quality_ind: Invalid ospriv.\n");
         return;
     }
 
-    priv->wext_wireless_stats.qual.qual = connectionStats->unifiSNR;
-    priv->wext_wireless_stats.qual.level = connectionStats->unifiRSSI;
-    priv->wext_wireless_stats.qual.noise = connectionStats->unifiRSSI - connectionStats->unifiSNR;
+    snr = connectionStats->unifiSNR;
+    signal = connectionStats->unifiRSSI;
+    noise = signal - snr;
 
-    priv->wext_wireless_stats.qual.updated = 0x7;
+    /* Clip range */
+    signal = (signal < 63) ? signal : 63;
+    signal = (signal > -192) ? signal : -192;
+
+    noise = (noise < 63) ? noise : 63;
+    noise = (noise > -192) ? noise : -192;
+
+    /* Make u8 */
+    signal = ( signal < 0 ) ? signal + 0x100 : signal;
+    noise = ( noise < 0 ) ? noise + 0x100 : noise;
+
+    priv->wext_wireless_stats.qual.level   = (u8)signal; /* -192 : 63 */
+    priv->wext_wireless_stats.qual.noise   = (u8)noise;  /* -192 : 63 */
+    priv->wext_wireless_stats.qual.qual    = snr;         /* 0 : 255 */
+    priv->wext_wireless_stats.qual.updated = 0;
+#if WIRELESS_EXT > 16
+    priv->wext_wireless_stats.qual.updated |= IW_QUAL_LEVEL_UPDATED | IW_QUAL_NOISE_UPDATED |
+    IW_QUAL_QUAL_UPDATED;
+#if WIRELESS_EXT > 18
+    priv->wext_wireless_stats.qual.updated |= IW_QUAL_DBM;
+#endif
+#endif
 
     priv->cached_tx_rate = connectionStats->unifiTxDataRate;
 }
